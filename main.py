@@ -46,6 +46,7 @@ class GeoIRApp(CTk.CTk):
         # State variables
         self.image_paths = []
         self.current_img_idx = 0
+        self.current_preview_img = None
         self.save_dir = os.path.join(os.path.expanduser("~"),
                                      "Pictures", "GeoIR_Results")
         self.is_processing = False
@@ -251,7 +252,8 @@ class GeoIRApp(CTk.CTk):
             self._update_nav_buttons()
             self.btn_start.configure(state="normal")
         else:
-            self.preview_image_label.configure(image=None, text="Изображение не выбрано")
+            self.current_preview_img = None  
+            self.preview_image_label.configure(image="", text="Изображение не выбрано")
             self.counter_label.configure(text="0 / 0")
             self._update_nav_buttons()
 
@@ -263,7 +265,8 @@ class GeoIRApp(CTk.CTk):
 
     def _show_preview(self):
         if not self.image_paths:
-            self.preview_image_label.configure(image=None, text="Изображение на выбрано")
+            self.current_preview_img = None
+            self.preview_image_label.configure(image="", text="Изображение на выбрано")
             return
 
         img_path = self.image_paths[self.current_img_idx]
@@ -271,10 +274,12 @@ class GeoIRApp(CTk.CTk):
             pil_img = Image.open(img_path)
             max_w, max_h = 600, 400
             pil_img.thumbnail((max_w, max_h))
-            curr_img = CTk.CTkImage(light_image=pil_img, dark_image=pil_img, size=pil_img.size)
-            self.preview_image_label.configure(image=curr_img, text="")
+
+            self.current_preview_img = CTk.CTkImage(light_image=pil_img, dark_image=pil_img, size=pil_img.size)
+            self.preview_image_label.configure(image=self.current_preview_img, text="")
         except Exception as e:
-            self.preview_image_label.configure(image=None, text=f"Ошибка чтения файла:\n{os.path.basename(img_path)}")
+            self.current_preview_img = None
+            self.preview_image_label.configure(image="", text=f"Ошибка чтения файла:\n{os.path.basename(img_path)}")
             print(f"[ERROR] Не удалось предпросмотреть {img_path}: {e}")
 
         self.counter_label.configure(text=f"{self.current_img_idx + 1} / {len(self.image_paths)}")

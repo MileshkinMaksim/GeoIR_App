@@ -14,6 +14,7 @@
 
 import os
 import sys
+import site
 import gc
 import cv2
 import numpy as np
@@ -22,17 +23,21 @@ os.environ["ORT_CPP_LOG_LEVEL"] = "3"
 
 # DLL Registration
 search_dirs = []
+
 if hasattr(sys, '_MEIPASS'):
     search_dirs.append(sys._MEIPASS)
-
-site_packages = os.path.join(sys.prefix, "Lib", "site-packages")
-nvidia_dir = os.path.join(site_packages, "nvidia")
-if os.path.exists(nvidia_dir):
-    search_dirs.append(nvidia_dir)
+    nvidia_in_meipass = os.path.join(sys._MEIPASS, "nvidia")
+    if os.path.exists(nvidia_in_meipass):
+        search_dirs.append(nvidia_in_meipass)
+else:
+    for site_pkg in site.getsitepackages():
+        nvidia_dir = os.path.join(site_pkg, "nvidia")
+        if os.path.exists(nvidia_dir):
+            search_dirs.append(nvidia_dir)
 
 for s_dir in search_dirs:
     for root, _, files in os.walk(s_dir):
-        if any(f.endswith(".dll") for f in files):
+        if any(f.lower().endswith(".dll") for f in files):
             abs_path = os.path.abspath(root)
             os.environ["PATH"] = abs_path + os.path.pathsep + os.environ["PATH"]
             try:
